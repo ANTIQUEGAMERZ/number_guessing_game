@@ -1,0 +1,274 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Guess (Number Guess 1–100)</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --card:#121936;
+      --accent:#6ae1ff;
+      --accent-2:#7cffc0;
+      --text:#eaf1ff;
+      --muted:#9fb3ff55;
+      --danger:#ff6b6b;
+      --ok:#8aff9c;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(900px 900px at 20% 10%, #26317a33, transparent 60%),
+        radial-gradient(600px 600px at 80% 0%, #00ffd555, transparent 60%),
+        linear-gradient(180deg, #070b18, var(--bg));
+      display:grid;
+      place-items:center;
+      padding:12px;
+    }
+    .card{
+      width:min(400px, 95vw);
+      background: linear-gradient(180deg, #172149cc, #0f1533cc);
+      border:1px solid #ffffff14;
+      border-radius:16px;
+      box-shadow: 0 12px 32px #0008, inset 0 1px 0 #ffffff11;
+      overflow:hidden;
+    }
+    .header{
+      padding:14px 16px;
+      border-bottom:1px solid #ffffff12;
+      display:flex;align-items:center;gap:8px
+    }
+    .logo{
+      width:28px;height:28px;border-radius:8px;
+      background: conic-gradient(from 0deg,#62e8ff,#7cffc0,#62e8ff);
+      filter: drop-shadow(0 4px 10px #62e8ff44);
+    }
+    h1{font-size:1rem;margin:0}
+    .sub{opacity:.7;font-size:.8rem}
+    .content{padding:16px}.row{display:flex;gap:8px;align-items:center}
+input[type="text"], input[type="number"]{
+  flex:1;
+  background:#0e1430;
+  color:var(--text);
+  border:1px solid #ffffff22;
+  padding:10px 10px;
+  border-radius:10px;
+  outline:none;
+  font-size:.9rem;
+}
+input::placeholder{color:#a6b3ff66}
+.btn{
+  appearance:none; border:0; cursor:pointer;
+  background: linear-gradient(180deg, #6ae1ff, #46b6ff);
+  color:#001220;
+  font-weight:600;
+  padding:10px 12px;
+  border-radius:10px;
+  box-shadow: 0 6px 14px #46b6ff55, inset 0 1px 0 #fff8;
+  transition: transform .06s ease, filter .2s ease;
+  font-size:.85rem;
+  white-space:nowrap;
+}
+.btn:active{transform: translateY(1px)}
+.btn.secondary{
+  background: linear-gradient(180deg, #7cffc0, #49d39b);
+  box-shadow: 0 6px 14px #49d39b55, inset 0 1px 0 #fff8;
+}
+.btn.ghost{
+  background: transparent; color:var(--text); border:1px solid #ffffff22;
+  box-shadow:none;
+}
+
+.hint{margin-top:10px; font-size:.85rem; opacity:.9}
+.hint strong{color:var(--accent)}
+.error{color:var(--danger); font-weight:700}
+.success{color:var(--ok); font-weight:700}
+.muted{opacity:.7}
+
+.grid{display:grid; gap:10px}
+
+.divider{height:1px;background:#ffffff12;margin:12px 0}
+
+.stats{display:flex;gap:10px; flex-wrap:wrap}
+.chip{
+  background:#0d1533;
+  border:1px solid #ffffff1e;
+  padding:6px 10px; border-radius:999px; font-size:.8rem
+}
+
+.backdrop{position:fixed; inset:0; background:#00000080; display:none; align-items:center; justify-content:center; padding:20px}
+.modal{width:min(360px, 95vw); background:linear-gradient(180deg,#18224a,#0f1535); border-radius:14px; border:1px solid #ffffff22; padding:16px; text-align:center}
+.modal h2{margin-top:6px; font-size:1.1rem}
+
+.step{display:none}
+.step.active{display:block}
+
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Number Guess — 1 to 100 by Arjit</h1>
+        <div class="sub">Guess the secret number.</div>
+      </div>
+    </div><div class="content">
+  <section id="step-name" class="step active">
+    <div class="grid">
+      <label for="playerName">Enter your name to start:</label>
+      <div class="row">
+        <input id="playerName" type="text" placeholder="Enter your name (Max 20 word)" maxlength="20" />
+        <button class="btn" id="startBtn">Start</button>
+      </div>
+      <div id="nameError" class="hint error" style="display:none">Please enter a valid name (min 2 letters).</div>
+    </div>
+  </section>
+
+  <section id="step-game" class="step">
+    <div class="grid">
+      <div id="hello" class="hint">Welcome, <strong id="who">Player</strong> 👋</div>
+      <div class="divider"></div>
+
+      <label for="guess">Guess a number between 1 and 100:</label>
+      <div class="row">
+        <input id="guess" type="number" min="1" max="100" placeholder="Enter 1–100" />
+        <button class="btn" id="guessBtn">Guess</button>
+        <button class="btn ghost" id="resetBtn" title="New secret number">Reset</button>
+      </div>
+
+      <div id="msg" class="hint muted">Game ready. Make your first guess.</div>
+
+      <div class="stats">
+        <div class="chip">Attempts: <strong id="tries">0</strong></div>
+        <div class="chip">Range: <strong id="range">1 – 100</strong></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+  </div>  <div id="winBackdrop" class="backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="logo" style="margin:0 auto"></div>
+      <h2>Congratulations 🎉</h2>
+      <p id="winText">You guessed it!</p>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:12px">
+        <button class="btn secondary" id="playAgain">Play Again</button>
+        <button class="btn ghost" id="closeModal">Close</button>
+      </div>
+    </div>
+  </div><script>
+  const $ = (q) => document.querySelector(q);
+
+  const stepName = $('#step-name');
+  const stepGame = $('#step-game');
+  const playerNameInput = $('#playerName');
+  const startBtn = $('#startBtn');
+  const nameError = $('#nameError');
+  const who = $('#who');
+
+  const guessInput = $('#guess');
+  const guessBtn = $('#guessBtn');
+  const resetBtn = $('#resetBtn');
+  const msg = $('#msg');
+  const triesEl = $('#tries');
+  const rangeEl = $('#range');
+
+  const backdrop = $('#winBackdrop');
+  const playAgain = $('#playAgain');
+  const closeModal = $('#closeModal');
+
+  let secret = 0;
+  let tries = 0;
+  let low = 1, high = 100;
+
+  function setStep(id){
+    document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function newSecret(){
+    secret = Math.floor(Math.random()*100) + 1;
+    tries = 0; low = 1; high = 100;
+    triesEl.textContent = tries;
+    rangeEl.textContent = `${low} – ${high}`;
+    msg.className = 'hint muted';
+    msg.style.color = ""; // reset color
+    msg.textContent = 'Game ready. Make your first guess.';
+    guessInput.value = '';
+  }
+
+  function startGame(){
+    const name = playerNameInput.value.trim();
+    if (name.length < 2) {
+      nameError.style.display = 'block';
+      return;
+    }
+    nameError.style.display = 'none';
+    who.textContent = name;
+    setStep('step-game');
+    newSecret();
+    guessInput.focus();
+  }
+
+  function showError(text){
+    msg.className = 'hint error';
+    msg.style.color = ""; // use default error color
+    msg.textContent = text;
+  }
+
+  function showSuccess(text){
+    msg.className = 'hint success';
+    msg.style.color = ""; // success green from CSS
+    msg.textContent = text;
+  }
+
+  function guess(){
+    const raw = guessInput.value.trim();
+    if (raw === '') { showError('Please enter a number.'); return; }
+    const n = Number(raw);
+    if (!Number.isInteger(n)) { showError('Only whole numbers allowed.'); return; }
+    if (n < 1) { showError('Minimum is 1.'); return; }
+    if (n > 100) { showError('Maximum is 100.'); return; }
+
+    tries++;
+    triesEl.textContent = tries;
+
+    if (n === secret){
+      showSuccess(`Correct! ${n} is the secret number.`);
+      $('#winText').textContent = `Nice, ${who.textContent}! You guessed ${n} in ${tries} tries.`;
+      backdrop.style.display = 'flex';
+      return;
+    }
+
+    if (n > secret){
+      high = Math.min(high, n - 1);
+      rangeEl.textContent = `${low} – ${high}`;
+      msg.className = 'hint';  
+      msg.style.color = "blue";   // jyada hoga to blue
+      msg.textContent = 'Too high! Try a lower number.';
+    } else {
+      low = Math.max(low, n + 1);
+      rangeEl.textContent = `${low} – ${high}`;
+      msg.className = 'hint';  
+      msg.style.color = "red";    // kam hoga to red
+      msg.textContent = 'Too low! Try a higher number.';
+    }
+
+    guessInput.select();
+  }
+
+  startBtn.addEventListener('click', startGame);
+  playerNameInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') startGame(); });
+  guessBtn.addEventListener('click', guess);
+  guessInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter') guess(); });
+  resetBtn.addEventListener('click', ()=>{ newSecret(); guessInput.focus(); });
+
+  closeModal.addEventListener('click', ()=>{ backdrop.style.display='none'; setStep('step-name'); });
+  playAgain.addEventListener('click', ()=>{ backdrop.style.display='none'; newSecret(); guessInput.focus(); });
+  backdrop.addEventListener('click', (e)=>{ if(e.target===backdrop) backdrop.style.display='none'; });
+</script></body>
+</html>
